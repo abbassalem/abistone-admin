@@ -1,25 +1,33 @@
-import logo from './logo.svg';
-import './App.css';
+import "./App.css";
+import { Provider } from "react-redux";
+import store from './redux/reducers/index';
+import { BrowserRouter, Routes, Route } from "react-router";
+import Home from "./components/Home";
+import CreateCategory from "./components/CreateCategory";
+import CategoryList from "./components/CategoryList";
+import ProductList from "./components/ProductList";
+import EditCategory from "./components/EditCategory";
+import ResponsiveAppBar from "./components/ResponsiveAppBar";
+import CategoryTable from "./components/CategoryTable";
 
-function App() {
+const App = () => {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
+      <Provider store={store}>
+          <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<ResponsiveAppBar />}>
+                    <Route index element={<Home />} />
+                    <Route path="categories" element={<CategoryTable />}>
+                      {/* <Route index element={<Outlet />} /> */}
+                      <Route path="create" element={<CreateCategory  />} />
+                      <Route path="edit/:id" element={<EditCategory />} />
+                      <Route path="products" element={<ProductList />} />
+                    </Route>
+                </Route>
+            </Routes>
+        </BrowserRouter>
+    </Provider>
+    );
+};
 
 export default App;

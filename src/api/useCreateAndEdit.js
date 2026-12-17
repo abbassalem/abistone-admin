@@ -1,0 +1,65 @@
+import { useState, useEffect, useEffectEvent } from "react";
+import db from "../config/firebase";
+import { addDoc, collection, doc, getDoc, setDoc } from "firebase/firestore";
+import { useDispatch } from "react-redux";
+import useFetchCollection from "./useFetchCollection";
+
+const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id) => {
+    
+  const [data, setData] = useState(null);
+  const [isPending, setIsPending] = useState(true);
+  const [error, setError] = useState(null);
+  const dispatch = useDispatch();
+
+  console.log("docParam = ");
+  console.dir(docParam);
+
+  useEffect(() => {
+    console.log('line 1 docParam: ');
+    console.dir(docParam);
+
+    if (isSubmitted ) {
+      const categoryCollection = collection(db, collectionParam);
+      if(id) {
+        console.log('catref.id = ' + id)
+        const catRef = doc(categoryCollection, id);
+        setDoc(catRef, 
+              docParam
+            , { merge: true })
+            .then(() => {
+              setIsPending(false);
+              setError(null);
+              const newDoc = {id: catRef.id, docParam};
+              setData(newDoc);
+              // dispatch(updateCategory(newDoc));
+              
+            })
+            .catch((err) => {
+              setIsPending(false);
+              console.log("error fetching data: " + err.message);
+              setError(err.message);
+            })
+    } else {
+        addDoc(categoryCollection, docParam )
+            .then((ref) => {
+              console.log("DocRef created with id: ", ref.id);
+              setIsPending(false);
+              setError(null);
+              const newDoc = {id: ref.id, ...docParam};
+              setData(newDoc);
+              // dispatch(addCategory(newDoc));
+            })
+            .catch((err) => {
+              setIsPending(false);
+              console.log("error fetching data: " + err.message);
+              setError(err.message);
+            });
+          }
+    }
+  }, [isSubmitted]);
+  useFetchCollection(collectionParam);
+ 
+  return { data, isPending, error };
+};
+
+export default useCreateAndEdit;
