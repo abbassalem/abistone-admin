@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import db from "../config/firebase";
 import { collection, getDocs} from 'firebase/firestore';
-import { useDispatch, useSelector } from "react-redux";
-import { getAllCategories, setSelectedCategory } from "../redux/reducers/categoryReducer";
+import { useDispatch } from "react-redux";
+import { getAllCategories } from "../redux/reducers/categoryReducer";
 
 
 const useFetchCollection = (collectionParam) => {
@@ -40,6 +40,7 @@ const useFetchCollection = (collectionParam) => {
         });
   }, []);
 
+   
   return { data, isPending, error };
 };
 

@@ -16,12 +16,14 @@ import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import { visuallyHidden } from "@mui/utils";
 import useFetchCollection from "../api/useFetchCollection";
 import { Outlet, useNavigate } from "react-router-dom";
 import Button from "@mui/material/Button";
+import EditCategory from "./EditCategory";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -58,6 +60,18 @@ const headCells = [
     disablePadding: false,
     label: "Description",
   },
+  {
+    id: "Edit",
+    numeric: false,
+    disablePadding: false,
+    label: "Edit"
+  },
+   {
+    id: "delete",
+    numeric: true,
+    disablePadding: false,
+    label: "Delete"
+  }
 ];
 
 function EnhancedTableHead(props) {
@@ -76,22 +90,11 @@ function EnhancedTableHead(props) {
   return (
     <TableHead>
       <TableRow>
-        <TableCell padding="checkbox">
-          {/* <Checkbox
-            color="primary"
-            indeterminate={numSelected > 0 && numSelected < rowCount}
-            checked={rowCount > 0 && numSelected === rowCount}
-            onChange={onSelectCheck}
-            slotProps={{
-              input: { "aria-label": "select all" },
-            }}
-          /> */}
-        </TableCell>
         {headCells.map((headCell) => (
-          <TableCell
+          <TableCell style={{color: "blue", background: "fff8"}}
             key={headCell.id}
-            align={headCell.numeric ? "right" : "left"}
-            padding={headCell.disablePadding ? "none" : "normal"}
+            align="left"
+            padding= "normal"
             sortDirection={orderBy === headCell.id ? order : false}>
             <TableSortLabel
               active={orderBy === headCell.id}
@@ -119,50 +122,15 @@ function EnhancedTableToolbar(props) {
         {
           pl: { sm: 2 },
           pr: { xs: 1, sm: 1 },
-        },
-        numSelected > 0 && {
-          bgcolor: (theme) =>
-            alpha(
-              theme.palette.primary.main,
-              theme.palette.action.activatedOpacity,
-            ),
-        },
-      ]}
-    >
-      {numSelected > 0 ? (
-        <Typography
-          variant="subtitle1"
-          component="div"
-          sx={{
-            color: "inherit",
-            flex: "1 1 100%",
-          }}
-        >
-          {numSelected} selected
-        </Typography>
-      ) : (
+        },      
+      ]}>
         <Typography
           sx={{ flex: "1 1 100%" }}
           variant="h6"
           id="tableTitle"
-          component="div"
-        >
+          component="div">
           Category List
         </Typography>
-      )}
-      {numSelected > 0 ? (
-        <Tooltip title="Delete">
-          <IconButton>
-            <DeleteIcon />
-          </IconButton>
-        </Tooltip>
-      ) : (
-        <Tooltip title="Filter list">
-          <IconButton>
-            <FilterListIcon />
-          </IconButton>
-        </Tooltip>
-      )}
     </Toolbar>
   );
 }
@@ -170,15 +138,7 @@ const CategoryTable = () => {
 
    const navigate = useNavigate();
   // fetching data.
-  const { data, isPending, error } = useFetchCollection("categories");
-
-//    const visibleRows = React.useMemo(
-//       () =>
-//         [...data]
-//           .sort(getComparator(order, orderBy))
-//           .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-//       [order, orderBy, page, rowsPerPage],
-//     );
+  const { data, isPending, error } = useFetchCollection("categories", navigate);
 
   console.log("--------- rows fetched");
   console.dir(data);
@@ -189,15 +149,19 @@ const CategoryTable = () => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
 
-  const [selectedRow, setSelectedRow] = React.useState(0);
+  const [selectedRow, setSelectedRow] = React.useState({id:0,name:'',description:''});
 
-  const handleSelectRow = (rowIndex, categoryId) => {
-    setSelectedRow(rowIndex);
-    navigate(`edit/${categoryId}`);
+  const [showComponent, setShowComponent] = React.useState({add:false, edit:false, delete: false});
+
+  const handleSelectRow = (row) => {
+    setSelectedRow(row);
+    // navigate(`edit/${categoryId}`);
   }
 
     const handleAddCategory = () => {
-    navigate('create');
+        setShowComponent({add:true,edit:false,delete:false});
+        setSelectedRow({id:-1,name:'',description:''})
+    // navigate('create');
   }
   
   const handleRequestSort = (event, property) => {
@@ -264,40 +228,32 @@ const CategoryTable = () => {
                   const labelId = `enhanced-table-checkbox-${index}`;
 
                   return (
-                    <TableRow
+                    <TableRow 
                       selected={selectedRow === index + 1}
-                      style={{ backgroundColor: (selectedRow === index + 1) ? "#d2d2dd" : "#FFF"}}
-                      onClick={() => handleSelectRow( (index + 1), row.id)}
+                      style={{ backgroundColor: (selectedRow.id === row.id) ? "#d2d2dd" : "#FFF"}}
+                      onClick={() => handleSelectRow(row)}
                       hover
-                    //   onClick={(event) => handleClick(event, row.id)}
-                      //role="checkbox"
-                    //   aria-checked={isItemSelected}
                       tabIndex={-1}
                       key={row.id}
-                    //  selected={isItemSelected}
-                      sx={{ cursor: "pointer" }}
-                    >
-                      <TableCell padding="checkbox">
-                        <Checkbox
-                          color="primary"
-                          onChange={(event) => onSelectCheck(event, row.id)}
-                          
-                          checked={checkedArray.includes(row.id)}
-                          slotProps={{
-                            input: { "aria-labelledby": labelId },
-                          }}
-                        />
-                      </TableCell>
-                      <TableCell
-                        component="th"
-                        id={labelId}
-                        scope="row"
-                        padding="none"
-                      >
-                        {row.id}
-                      </TableCell>
+                      sx={{ cursor: "pointer" }}>
+
+                      <TableCell align="left">{row.id}</TableCell>
                       <TableCell align="left">{row.name}</TableCell>
                       <TableCell align="left">{row.description}</TableCell>
+                      <TableCell align="left">
+                        <Tooltip title="Edit">
+                            <IconButton onClick={() => setShowComponent({add: false, edit:true,delete:false})}>
+                                <EditIcon />
+                            </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell align="left">
+                        <Tooltip title="Delete">
+                            <IconButton onClick={() => setShowComponent({add: false, edit:false,delete:true})}>
+                                <DeleteIcon />
+                            </IconButton>
+                        </Tooltip>
+                      </TableCell>
                     </TableRow>
                   );
                 })}
@@ -323,27 +279,20 @@ const CategoryTable = () => {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-       <Button color="blue"  variant="contained"  onClick={() => handleAddCategory()} >
-New Category 
-       <AddIcon>
-         </AddIcon>
-  </Button>
-       <Outlet />
+       <Button color="primary"  variant="contained"  onClick={() => handleAddCategory()} >
+            New Category 
+                <AddIcon />
+        </Button>
+       {/* <Outlet /> */}
+
+       {(showComponent.edit === true) && <EditCategory objectData={selectedRow} action={'edit'}  /> }
+       {(showComponent.delete === true) && <EditCategory objectData={selectedRow} action={'delete'}  /> }
+       {showComponent.add && <EditCategory selectedData={selectedRow} action={'add'}  /> }
     </Box>
   );
 };
 
 export default CategoryTable;
-
-//   const handleSelectAllClick = (event) => {
-//     //TODO: only select one item
-//     // if (event.target.checked) {
-//     //   const newSelected = rows.map((n) => n.id);
-//     //   setSelected(newSelected);
-//     //   return;
-//     // }
-//     // setSelected([]);
-//   };
 
   //   const handleClick = (event, id) => {
 //     // const selectedIndex = selected.indexOf(id);   

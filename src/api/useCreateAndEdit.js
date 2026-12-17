@@ -1,15 +1,18 @@
-import { useState, useEffect, useEffectEvent } from "react";
+import { useState, useEffect } from "react";
 import db from "../config/firebase";
-import { addDoc, collection, doc, getDoc, setDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 import { useDispatch } from "react-redux";
 import useFetchCollection from "./useFetchCollection";
 
-const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id) => {
+const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) => {
     
   const [data, setData] = useState(null);
   const [isPending, setIsPending] = useState(true);
   const [error, setError] = useState(null);
   const dispatch = useDispatch();
+
+  console.log("passed id = ");
+  console.dir(id);
 
   console.log("docParam = ");
   console.dir(docParam);
@@ -23,6 +26,20 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id) => {
       if(id) {
         console.log('catref.id = ' + id)
         const catRef = doc(categoryCollection, id);
+        if(action === 'delete'){
+            deleteDoc(catRef)
+            .then(() => {
+              setIsPending(false);
+              setError(null);
+              const newDoc = {id: catRef.id, docParam};
+              setData(newDoc);
+            })
+            .catch((err) => {
+              setIsPending(false);
+              console.log("error deleting data: " + err.message);
+              setError(err.message);
+            })
+        }else{
         setDoc(catRef, 
               docParam
             , { merge: true })
@@ -39,6 +56,7 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id) => {
               console.log("error fetching data: " + err.message);
               setError(err.message);
             })
+          }
     } else {
         addDoc(categoryCollection, docParam )
             .then((ref) => {
