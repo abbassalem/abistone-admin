@@ -1,6 +1,6 @@
 import "./App.css";
 import { Provider } from "react-redux";
-import store from './redux/reducers/index';
+import store from './redux/store';
 import { BrowserRouter, Routes, Route } from "react-router";
 import Home from "./components/Home";
 import ResponsiveAppBar from "./components/ResponsiveAppBar";

@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
 import db from "../config/firebase";
 import { collection, getDocs} from 'firebase/firestore';
-import { useDispatch } from "react-redux";
-import { getAllCategories } from "../redux/reducers/categoryReducer";
 
 
 const useFetchCollection = (collectionParam) => {
 
-  const dispatch = useDispatch();
   const [data, setData] = useState(null);
   const [isPending, setIsPending] = useState(true);
   const [error, setError] = useState(null);
-
-  // const categoryData  =  useSelector( state => state.category.categories);
 
   useEffect(() => {
 
@@ -27,18 +22,13 @@ const useFetchCollection = (collectionParam) => {
           setData(tempDoc);
           console.log('success in fetching collection');
           console.log(tempDoc);
-          dispatch(getAllCategories(tempDoc));
-           //TODO: look it up
-          // if(id){
-          // dispatch(setSelectedCategory(id));
-          // }
       })
       .catch((err) => {
           setIsPending(false);
           console.log("error fetching data: " + err.message);
           setError(err.message);
         });
-  }, []);
+  }, [collectionParam]);
 
    
   return { data, isPending, error };

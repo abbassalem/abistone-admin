@@ -3,6 +3,8 @@ import db from "../config/firebase";
 import { addDoc, collection, deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 import { useDispatch } from "react-redux";
 import useFetchCollection from "./useFetchCollection";
+import getAllCategories from "../redux/thunks/getCategoryThunk";
+import { useNavigate } from "react-router-dom";
 
 const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) => {
     
@@ -10,6 +12,8 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) =>
   const [isPending, setIsPending] = useState(true);
   const [error, setError] = useState(null);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
 
   console.log("passed id = ");
   console.dir(id);
@@ -48,8 +52,6 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) =>
               setError(null);
               const newDoc = {id: catRef.id, docParam};
               setData(newDoc);
-              // dispatch(updateCategory(newDoc));
-              
             })
             .catch((err) => {
               setIsPending(false);
@@ -65,7 +67,7 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) =>
               setError(null);
               const newDoc = {id: ref.id, ...docParam};
               setData(newDoc);
-              // dispatch(addCategory(newDoc));
+             
             })
             .catch((err) => {
               setIsPending(false);
@@ -74,8 +76,11 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) =>
             });
           }
     }
+    dispatch(getAllCategories());
+    // useNavigate('/categories');
+
   }, [isSubmitted]);
-  useFetchCollection(collectionParam);
+
  
   return { data, isPending, error };
 };

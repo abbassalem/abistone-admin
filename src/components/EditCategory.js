@@ -1,15 +1,14 @@
-import { useEffect, useEffectEvent, useState } from "react";
-import {useParams, useNavigate, useLocation} from 'react-router-dom';
-import { useSelector, useDispatch } from "react-redux";
+import { useEffect, useState } from "react";
+import {useNavigate} from 'react-router-dom';
 import useCreateAndEdit from "../api/useCreateAndEdit";
 import {useForm} from 'react-hook-form';
 import TextField from "@mui/material/TextField";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import useFetchCollection from "../api/useFetchCollection";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
 
-
-const EditCategory = ({objectData, action}) => {
+const EditCategory = ({objectData, action, onCompletion}) => {
 
     const [formData, setFormData] = useState(null);
     const [isSubmitted, setIsSubmitted] = useState(false); 
@@ -41,21 +40,31 @@ const EditCategory = ({objectData, action}) => {
     if(data) {
       if(isSubmitted) {
         setIsSubmitted(false);
-        navigate('/categories');
+        console.log('before onCompletion(action)', action );
+        onCompletion(action);
+        // navigate('/categories');
       }
     }
+
 
     const doSubmit = (lastFormData) => {
       console.log('before submitting formdata');
       console.dir(lastFormData);
-      setFormData(lastFormData)
+      setFormData(lastFormData);
       setIsSubmitted(true);
     };
 
   return (
-    <Box display="flex" >
-      <br></br>
-      {headerTitle(action)}
+    <fieldset style={{ align: 'center',width: "50%", border: "5  solid #0011" }} >
+      <legend>  
+        {headerTitle(action)}
+        <IconButton style={{display:'list-item'}} 
+               onClick= { () => onCompletion(action)}>
+        <CloseIcon></CloseIcon>
+        </IconButton> 
+         
+        </legend>  
+      
     <form onSubmit={handleSubmit(doSubmit)} >
       <Box style={{margin: 5, padding:5, display: "inline-flex"}}>
       <TextField
@@ -78,7 +87,7 @@ const EditCategory = ({objectData, action}) => {
 
      {actionButtons(action)}
     </form>
-    </Box>
+    </fieldset>
   );
 };
 
@@ -103,19 +112,19 @@ const headerTitle = (action) => {
     case 'edit':{
       return(
         <>
-          <h6>..... Edit Category</h6>
+          <h6>   Edit Category</h6>
         </>
     )}
     case 'delete':{
       return(
         <>
-       <h6>..... Delete Category</h6>
+       <h6>   Delete Category</h6>
         </>
     )}
     case 'add':{
       return(
         <>
-        <h6>..... Add Category</h6>
+        <h6>   Add Category</h6>
         </>
     )}
   }
@@ -127,21 +136,21 @@ const headerTitle = (action) => {
       return(
         <>
         <Button variant="contained" type="submit" >Update</Button> 
-        <Button type="reset" variant="outlined">Reset</Button>
+        {/* <Button  variant="text" onClick={ ()=> onCompletion(action)}>Cancel</Button> */}
         </>
     )}
     case 'delete':{
       return(
         <>
         <Button variant="contained" type="submit" >Delete</Button> 
-        <Button type="reset" variant="outlined">Cancel</Button>
+        {/* <Button  variant="text" onClick={ ()=> onCompletion(action)}>Cancel</Button> */}
         </>
     )}
     case 'add':{
       return(
         <>
         <Button variant="contained" type="submit" >Add</Button> 
-        <Button type="reset" variant="outlined">Cancel</Button>
+        {/* <Button  variant="text" onClick={ ()=> onCompletion(action)}>Cancel</Button> */}
         </>
     )}
   }
