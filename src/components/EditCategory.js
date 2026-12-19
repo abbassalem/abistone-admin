@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import {useNavigate} from 'react-router-dom';
 import useCreateAndEdit from "../api/useCreateAndEdit";
 import {useForm} from 'react-hook-form';
 import TextField from "@mui/material/TextField";
@@ -12,7 +11,7 @@ const EditCategory = ({objectData, action, onCompletion}) => {
 
     const [formData, setFormData] = useState(null);
     const [isSubmitted, setIsSubmitted] = useState(false); 
-    const navigate = useNavigate();
+  
 
     if(!objectData){
       objectData = {id:0,name:'',description:''};
@@ -25,9 +24,6 @@ const EditCategory = ({objectData, action, onCompletion}) => {
         formState: {errors}
     } = useForm();
 
-    // const {id} = useParams();
-    // const selectedCategory  =  useSelector( state => state.category.categories.filter( cat => (cat.id === id))[0]);
-   
     useEffect(() => {
       if(objectData.id === 0){
         return;
@@ -45,7 +41,6 @@ const EditCategory = ({objectData, action, onCompletion}) => {
         // navigate('/categories');
       }
     }
-
 
     const doSubmit = (lastFormData) => {
       console.log('before submitting formdata');

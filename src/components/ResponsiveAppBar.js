@@ -57,10 +57,6 @@ const ResponsiveAppBar = () => {
       navigate("categories");
   }
 
-  const handleProductNavMenu = () => {
-      navigate("products");
-  }
-
    const handlePaymentNavMenu = () => {
       navigate("payments");
   }
@@ -103,25 +99,16 @@ const ResponsiveAppBar = () => {
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
             <Button
                 key="categoryList"
-                variant='outlined'
+                variant='contained'
                 onClick={handleCategoryNavMenu}
                 sx={{ my: 2, color: 'blue', display: 'block' }}
               >
-                Category List
-              </Button>
-
-              <Button
-                key="productList"
-                variant='outlined'
-                onClick={handleProductNavMenu}
-                sx={{ my: 2, color: 'blue', display: 'block' }}
-              >
-                Product List
+                Categories/Products
               </Button>
 
                <Button
                 key="paymentList"
-                variant='outlined'
+                variant='contained'
                 onClick={handlePaymentNavMenu}
                 sx={{ my: 2, color: 'blue', display: 'block' }}
               >
@@ -130,7 +117,7 @@ const ResponsiveAppBar = () => {
 
               <Button
                 key="orderList"
-                variant='text'
+                variant='contained'
                 onClick={handleOrderNavMenu}
                 sx={{ my: 2, color: 'blue', display: 'block' }}
               >

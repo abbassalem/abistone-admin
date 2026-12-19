@@ -77,7 +77,6 @@ const useCreateAndEdit = (collectionParam, docParam, isSubmitted, id, action) =>
           }
     }
     dispatch(getAllCategories());
-    // useNavigate('/categories');
 
   }, [isSubmitted]);
 

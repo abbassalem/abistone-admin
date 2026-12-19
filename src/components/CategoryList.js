@@ -1,5 +1,4 @@
 import * as React from "react";
-import { alpha } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -12,34 +11,21 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
-import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
+import DataSetIcon from "@mui/icons-material/Dataset";
+
 import { visuallyHidden } from "@mui/utils";
-import { Outlet, useNavigate } from "react-router-dom";
 import Button from "@mui/material/Button";
 import EditCategory from "./EditCategory";
 import { useDispatch, useSelector } from "react-redux";
 import getAllCategories from "../redux/thunks/getCategoryThunk";
+import Badge from "@mui/material/Badge";
+import {useNavigate} from 'react-router-dom';
 
-function descendingComparator(a, b, orderBy) {
-  if (b[orderBy] < a[orderBy]) {
-    return -1;
-  }
-  if (b[orderBy] > a[orderBy]) {
-    return 1;
-  }
-  return 0;
-}
-
-const getComparator = (order, orderBy) => {
-  return order === "desc"
-    ? (a, b) => descendingComparator(a, b, orderBy)
-    : (a, b) => -descendingComparator(a, b, orderBy);
-};
 
 const headCells = [
   {
@@ -68,18 +54,23 @@ const headCells = [
   },
   {
     id: "delete",
-    numeric: true,
+    numeric: false,
     disablePadding: false,
     label: "Delete",
   },
+  {
+    id: "numProducts",
+    numeric: false,
+    disablePadding: false,
+    label: "Number of products",
+  }
 ];
 
-function EnhancedTableHead(props) {
+const EnhancedTableHead = (props) => {
   const {
-    onSelectCheck: onSelectCheck,
+    // onSelectCheck: onSelectCheck,
     order,
     orderBy,
-    numSelected,
     rowCount,
     onRequestSort,
   } = props;
@@ -117,36 +108,32 @@ function EnhancedTableHead(props) {
   );
 }
 
-// function EnhancedTableToolbar(props) {
-//   const { numSelected } = props;
-//   return (
-    // <Toolbar
-    //   sx={[
-    //     {
-    //       pl: { sm: 2 },
-    //       pr: { xs: 1, sm: 1 },
-    //     },
-    //   ]}
-    // >
-    //   <Typography
-    //     sx={{ flex: "1 1 100%" }}
-    //     variant="h6"
-    //     id="tableTitle"
-    //     component="div"
-    //   >
-    //     Category List
-    //   </Typography>
+export const  descendingComparator = (a, b, orderBy) => {
+  if (b[orderBy] < a[orderBy]) {
+    return -1;
+  }
+  if (b[orderBy] > a[orderBy]) {
+    return 1;
+  }
+  return 0;
+}
 
-    //   <Button color="primary" variant="contained" onClick={() => handleAddCategory()}> 
-    //     New Category<AddIcon />
-    //   </Button>
-    // </Toolbar>
-//   );
-// }
-const CategoryTable = () => {
-  const navigate = useNavigate();
+
+export const getComparator = (order,orderBy) =>  {
+  return order === 'desc'
+    ? (a, b) => descendingComparator(a, b, orderBy)
+    : (a, b) => -descendingComparator(a, b, orderBy);
+}
+
+const CategoryList = () => {
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [order, setOrder] = React.useState('asc');
+  const [orderBy, setOrderBy] = React.useState('name');
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
 
   // fetching data.
   React.useEffect(() => {
@@ -156,18 +143,16 @@ const CategoryTable = () => {
   const { data, isLoading, error } = useSelector((state) => {  
         console.log('state category'); 
         console.dir(state.categoryReducer);
-
         return state.categoryReducer
     });
 
- console.log("--------- rows fetched");
-  console.dir(data);
-
-  const [order, setOrder] = React.useState("asc");
-  const [orderBy, setOrderBy] = React.useState("calories");
-  const [checkedArray, setCheckedArray] = React.useState([]);
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const visibleRows = React.useMemo(
+    () =>
+      [...data]
+        .sort(getComparator(order, orderBy))
+        .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+    [order, orderBy, page, rowsPerPage],
+  );
 
   const [selectedRow, setSelectedRow] = React.useState({
     id: 0,
@@ -224,82 +209,49 @@ const CategoryTable = () => {
   const emptyRows =
     page > 0 ? Math.max(0, (1 + page) * rowsPerPage - data.length) : 0;
 
+  console.log('-------   visiblerows');
+  console.dir(visibleRows);
   return (
     <Box sx={{ width: "100%" }}>
-      {isLoading && <p>Loading user details...</p>}
+      {isLoading && <p>Loading category list...</p>}
       {error && <p>{error}</p>}
       <Paper sx={{ width: "100%", mb: 2 }}>
-        {/* <EnhancedTableToolbar numSelected={checkedArray.length} /> */}
-            
-             <Toolbar
-      sx={[
-        {
-          pl: { sm: 2 },
-          pr: { xs: 1, sm: 1 },
-        },
-      ]}
-    >
-      <Typography
-        sx={{ flex: "1 1 100%" }}
-        variant="h6"
-        id="tableTitle"
-        component="div"
-      >
-        Category List
-      </Typography>
-      
-      <Button color="inherit" size="small" variant="contained" onClick={() => handleAddCategory()}> 
-        <AddIcon></AddIcon>
-      </Button>
-    </Toolbar>
+        <Toolbar sx={[ { pl: { sm: 2 }, pr: { xs: 1, sm: 1 } } ]} >
+          <Typography
+              sx={{ flex: "1 1 100%" }} variant="h6" id="tableTitle" component="div" > Category List
+          </Typography>
+          
+          <Button color="inherit" size="small" variant="contained" onClick={() => handleAddCategory()}> 
+            <AddIcon></AddIcon>
+          </Button>
+        </Toolbar>
 
         <TableContainer>
           <Table
             sx={{ minWidth: 750 }}
             aria-labelledby="tableTitle"
-            size="medium"
-          >
+            size="medium" >
             <EnhancedTableHead
-              numSelected={checkedArray.length}
               order={order}
               orderBy={orderBy}
-              //   onSelectAllClick={handleSelectAllClick}
               onRequestSort={handleRequestSort}
-              rowCount={data ? data.length : 0}
-            />
+              rowCount={data ? data.length : 0} />
             <TableBody>
               {data &&
                 data.map((row, index) => {
-                  const isItemSelected = checkedArray.includes(row.id);
-                  const labelId = `enhanced-table-checkbox-${index}`;
-
                   return (
                     <TableRow
                       selected={selectedRow === index + 1}
-                      style={{
-                        backgroundColor:
-                          selectedRow.id === row.id ? "#d2d2dd" : "#FFF",
-                      }}
+                      style={{ backgroundColor: selectedRow.id === row.id ? "#d2d2dd" : "#FFF" }}
                       onClick={() => handleSelectRow(row)}
-                      hover
-                      tabIndex={-1}
-                      key={row.id}
-                      sx={{ cursor: "pointer" }}
-                    >
+                      hover tabIndex={-1} key={row.id} sx={{ cursor: "pointer" }} >
                       <TableCell align="left">{row.id}</TableCell>
                       <TableCell align="left">{row.name}</TableCell>
                       <TableCell align="left">{row.description}</TableCell>
                       <TableCell align="left">
                         <Tooltip title="Edit">
                           <IconButton
-                            onClick={() =>
-                              setShowComponent({
-                                add: false,
-                                edit: true,
-                                delete: false,
-                              })
-                            }
-                          >
+                            onClick={() => setShowComponent({ add: false, edit: true, delete: false, }) } >
                             <EditIcon />
                           </IconButton>
                         </Tooltip>
@@ -307,16 +259,19 @@ const CategoryTable = () => {
                       <TableCell align="left">
                         <Tooltip title="Delete">
                           <IconButton
-                            onClick={() =>
-                              setShowComponent({
-                                add: false,
-                                edit: false,
-                                delete: true,
-                              })
-                            }
-                          >
+                            onClick={() => setShowComponent({ add: false, edit: false, delete: true }) } >
                             <DeleteIcon />
                           </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell align="left">
+                    
+                        <Tooltip title="Show Products">
+                           <IconButton onClick={() => navigate(`/products/${row.id}`)}>
+                              <Badge badgeContent={6} color="primary">
+                                <DataSetIcon />
+                              </Badge>
+                          </IconButton>  
                         </Tooltip>
                       </TableCell>
                     </TableRow>
@@ -337,16 +292,13 @@ const CategoryTable = () => {
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
-          count={data ? data.length : 0}
+          count={visibleRows ? visibleRows.length : 0}
           rowsPerPage={rowsPerPage}
           page={page}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-      
-      {/* <Outlet /> */}
-
       {showComponent.edit === true && (
         <EditCategory objectData={selectedRow} action={"edit"} onCompletion={onCloseAction}/>
       )}
@@ -360,5 +312,5 @@ const CategoryTable = () => {
   );
 };
 
-export default CategoryTable;
+export default CategoryList;
 

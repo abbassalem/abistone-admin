@@ -1,0 +1,11 @@
+// firestore.rules  
+rules_version = '2';  
+service cloud.firestore {  
+  match /databases/{database}/documents {  
+    // Allow authenticated users to add comments to any post  
+    match /posts/{postId}/comments/{commentId} {  
+      allow create: if request.auth != null;  
+      allow read: if true; // Public read access  
+    }  
+  }  
+} 
