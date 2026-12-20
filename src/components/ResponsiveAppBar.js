@@ -90,16 +90,18 @@ const ResponsiveAppBar = () => {
               fontWeight: 700,
               letterSpacing: '.3rem',
               color: 'inherit',
+              align: screenLeft,
               textDecoration: 'outline',
             }}
           >
-            Abistone 
+            Business Dev System
           </Typography>
 
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
             <Button
                 key="categoryList"
-                variant='contained'
+                variant='outlined'
+                color='info'
                 onClick={handleCategoryNavMenu}
                 sx={{ my: 2, color: 'blue', display: 'block' }}
               >

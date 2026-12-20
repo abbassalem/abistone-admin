@@ -9,3 +9,26 @@ service cloud.firestore {
     }  
   }  
 } 
+
+
+
+
+///
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{documents=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId
+    }
+  }
+}
+
+
+const getPrData = async () => {
+  const colRef = collection(db, "UsersData");
+  const q = query(colRef, where("Exercise", "==", "Bench"));  
+  const querySnapshot = await getDocs(q)
+  
+    return (
+      querySnapshot
+);
