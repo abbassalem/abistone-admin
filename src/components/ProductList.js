@@ -17,6 +17,7 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import ArrowBack from "@mui/icons-material/ArrowBack";
 import AddIcon from "@mui/icons-material/Add";
 import { visuallyHidden } from "@mui/utils";
 import Button from "@mui/material/Button";
@@ -33,25 +34,27 @@ const ProductList = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
- 
-
-
   const error = useSelector((state) => state.categoryReducer.error);
   const isLoading = useSelector((state) => state.categoryReducer.isLoading);
 
-   useEffect(() => {
-      dispatch(getAllProducts(selectedCategoryId));
-    }, [dispatch]);
-  
-     const selectedCategory = useSelector((state) =>
-    state.categoryReducer.data.filter((cat) => cat.id === selectedCategoryId),
-  )[0];
-  
-    // const { data, isLoading, error } = useSelector((state) => {  
-    //       console.log('state category'); 
-    //       console.dir(state.categoryReducer);
-    //       return state.categoryReducer
-    //   });
+  const selectedCategory = useSelector((state) => {
+    console.log('state data');
+    console.dir(state.categoryReducer.data);
+    const result = state.categoryReducer.data.filter((cat) => (cat.id === selectedCategoryId));
+    console.log(result);
+    console.dir(result);
+    return result[0];
+    });
+
+  useEffect(() => {
+    dispatch(getAllProducts(selectedCategoryId));
+  }, []);
+
+  // const { data, isLoading, error } = useSelector((state) => {
+  //       console.log('state category');
+  //       console.dir(state.categoryReducer);
+  //       return state.categoryReducer
+  //   });
 
   const [selectedRow, setSelectedRow] = useState({
     id: 0,
@@ -76,6 +79,7 @@ const ProductList = () => {
   const onCloseAction = (action) => {
     console.log("oncloseaction = ", action);
     console.dir(showComponent);
+    dispatch(getAllProducts(selectedCategoryId));
     switch (action) {
       case "edit":
         setShowComponent({ ...showComponent, edit: false });
@@ -87,8 +91,6 @@ const ProductList = () => {
         setShowComponent({ ...showComponent, delete: false });
         break;
     }
-    console.log("after modifiction showcompoenent");
-    console.dir(showComponent);
   };
 
   const handleSelectRow = (row) => {
@@ -225,6 +227,11 @@ const ProductList = () => {
     setSelectedRow({ id: -1, name: "", description: "" });
   };
 
+  const backToCategory = () => {
+     navigate('/categories');
+  }
+
+
   return (
     <Box sx={{ width: "100%" }}>
       {isLoading && <p>Loading user details...</p>}
@@ -233,23 +240,28 @@ const ProductList = () => {
         <Toolbar
           sx={[
             {
-              pl: { sm: 2 },
+              pl: { sm: 1 },
               pr: { xs: 1, sm: 1 },
-            },
-          ]}
-        >
+            } ]} >
+        <IconButton
+            color="inherit"
+            size="small"
+            variant="contained"
+            onClick={() => backToCategory()}>
+                <ArrowBack/>
+            &nbsp;Back to categories
+          </IconButton>
           <Typography
             sx={{ flex: "1 1 100%" }}
-            variant="h6"
-            id="tableTitle"
-            component="div" >
-            Product List for <h6>{selectedCategory.name} </h6>
+            variant="h6" id="tableTitle" component="div" >
+             <center><i>Product List for category:</i>: <b>{selectedCategory.name}</b> &nbsp; [{selectedCategory.id}]</center>
           </Typography>
           <Button
             color="inherit"
             size="small"
             variant="contained"
-            onClick={() => handleAddProduct()} >
+            onClick={() => handleAddProduct()}
+          >
             <AddIcon></AddIcon>
           </Button>
         </Toolbar>
@@ -258,31 +270,42 @@ const ProductList = () => {
           <Table
             sx={{ minWidth: 750 }}
             aria-labelledby="tableTitle"
-            size="medium" >
+            size="medium"
+          >
             <EnhancedTableHead
               order={order}
               orderBy={orderBy}
               onRequestSort={handleRequestSort}
               rowCount={
-                selectedCategory.products ? selectedCategory.products.length : 0
-              }
-            />
+                selectedCategory.products ? selectedCategory.products.length : 0 } />
             <TableBody>
               {selectedCategory.products &&
                 selectedCategory.products.map((row, index) => {
                   return (
                     <TableRow
                       selected={selectedRow === index + 1}
-                      style={{ backgroundColor: selectedRow.id === row.id ? "#d2d2dd" : "#FFF" }}
+                      style={{
+                        backgroundColor:
+                          selectedRow.id === row.id ? "#d2d2dd" : "#FFF",
+                      }}
                       onClick={() => handleSelectRow(row)}
-                      hover tabIndex={-1} key={row.id} sx={{ cursor: "pointer" }} >
+                      hover
+                      tabIndex={-1}
+                      key={row.id}
+                      sx={{ cursor: "pointer" }} >
                       <TableCell align="left">{row.id}</TableCell>
                       <TableCell align="left">{row.name}</TableCell>
                       <TableCell align="left">{row.description}</TableCell>
                       <TableCell align="left">
                         <Tooltip title="Edit">
                           <IconButton
-                            onClick={() => setShowComponent({ add: false, edit: true, delete: false }) }>
+                            onClick={() =>
+                              setShowComponent({
+                                add: false,
+                                edit: true,
+                                delete: false,
+                              })
+                            } >
                             <EditIcon />
                           </IconButton>
                         </Tooltip>
@@ -290,7 +313,14 @@ const ProductList = () => {
                       <TableCell align="left">
                         <Tooltip title="Delete">
                           <IconButton
-                            onClick={() => setShowComponent({ add: false, edit: false, delete: true }) } >
+                            onClick={() =>
+                              setShowComponent({
+                                add: false,
+                                edit: false,
+                                delete: true,
+                              })
+                            }
+                          >
                             <DeleteIcon />
                           </IconButton>
                         </Tooltip>
@@ -299,7 +329,7 @@ const ProductList = () => {
                   );
                 })}
               {emptyRows > 0 && (
-                <TableRow style={{height: 53 * emptyRows }} >
+                <TableRow style={{ height: 53 * emptyRows }}>
                   <TableCell colSpan={6} />
                 </TableRow>
               )}
@@ -309,7 +339,9 @@ const ProductList = () => {
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
-          count={ selectedCategory.products ? selectedCategory.products.length : 0 }
+          count={
+            selectedCategory.products ? selectedCategory.products.length : 0
+          }
           rowsPerPage={rowsPerPage}
           page={page}
           onPageChange={handleChangePage}

@@ -18,13 +18,14 @@ import { createTheme, ThemeProvider, styled } from "@mui/material/styles";
 import { green } from "@mui/material/colors";
 
 const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
+const adminMenuItems = ['Users', 'Images'];
 const theme = createTheme({
   palette: {
     primary: {
       main: green[100],
     },
     secondary: {
-      main: green[200],
+      main: green[100],
     },
   },
 });
@@ -33,6 +34,7 @@ const ResponsiveAppBar = () => {
 
   const [anchorElNav, setAnchorElNav] = useState(null);
   const [anchorElUser, setAnchorElUser] = useState(null);
+  const [anchorElManager, setAnchorElManager] = useState(null);
 
   const navigate = useNavigate();
 
@@ -45,9 +47,16 @@ const ResponsiveAppBar = () => {
     setAnchorElUser(event.currentTarget);
   };
 
-  // const handleCloseNavMenu = () => {
-  //   setAnchorElNav(null);
-  // };
+    const handleOpenManagerMenu = (event) => {
+    setAnchorElManager(event.currentTarget);
+  };
+
+const handleCloseManagerMenu = () => {
+    setAnchorElManager(null);
+  };
+  const handleCloseNavMenu = () => {
+    setAnchorElNav(null);
+  };
 
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
@@ -71,57 +80,78 @@ const ResponsiveAppBar = () => {
     <AppBar position="sticky" variant='outlined' >
       <Container  maxWidth="xl">
        <Toolbar>
-          <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label="menu"
-            sx={{ mr: 2 }}>
-            <MenuIcon />
-          </IconButton>
-          <Typography
+
+         <Typography
             variant="h6"
             noWrap
             component="a"
             sx={{
               mr: 2,
               display: { xs: 'none', md: 'flex' },
-              fontFamily: 'monospace',
-              fontWeight: 700,
-              letterSpacing: '.3rem',
-              color: 'inherit',
-              align: screenLeft,
-              textDecoration: 'outline',
-            }}
-          >
-            Business Dev System
-          </Typography>
+              fontFamily: '-apple-system',
+              fontWeight: 500,
+              letterSpacing: '.1rem',
+              color: 'CaptionText',
+              textDecoration: 'normal',
+            }} > Business Dev </Typography>
+
+          <Box sx={{ flexGrow: 0 }}>
+            <Tooltip title="Open menu">
+              <IconButton onClick={handleOpenManagerMenu} sx={{ p: 0 }}>
+                <MenuIcon />
+              </IconButton>
+            </Tooltip>
+            <Menu
+              sx={{ mt: '45px' }}
+              id="menu-appbar"
+              anchorEl={anchorElManager}
+              anchorOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+              keepMounted
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+              open={Boolean(anchorElManager)}
+              onClose={handleCloseManagerMenu}
+            >
+              {adminMenuItems.map((menuItem) => (
+                <MenuItem key={menuItem} onClick={handleCloseUserMenu}>
+                  <Typography sx={{ textAlign: 'center' }}>{menuItem}</Typography>
+                </MenuItem>
+              ))}
+            </Menu>
+          </Box>
 
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
             <Button
                 key="categoryList"
                 variant='outlined'
-                color='info'
+                // color='info'
                 onClick={handleCategoryNavMenu}
-                sx={{ my: 2, color: 'blue', display: 'block' }}
+                sx={{ my: 2, color: 'gray', display: 'block' }}
               >
                 Categories/Products
               </Button>
 
                <Button
                 key="paymentList"
-                variant='contained'
+                variant='outlined'
+                // color='info'
                 onClick={handlePaymentNavMenu}
-                sx={{ my: 2, color: 'blue', display: 'block' }}
+                sx={{ my: 2, color: 'gray', display: 'block' }}
               >
                 Payments
               </Button>
 
               <Button
                 key="orderList"
-                variant='contained'
+                variant='outlined'
+                // color='info'
                 onClick={handleOrderNavMenu}
-                sx={{ my: 2, color: 'blue', display: 'block' }}
+                sx={{ my: 2, color: 'gray', display: 'block' }}
               >
                 Orders
               </Button>

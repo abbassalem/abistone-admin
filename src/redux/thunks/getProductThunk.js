@@ -19,6 +19,7 @@ export const getAllProducts = (categoryId) => {
         docs.forEach((doc) => {
             tempDoc.push({id: doc.id, ...doc.data()});
         })
+        console.log('before fetching getAllProductSuccess')
         console.dir(tempDoc);
         dispatch(getAllProductsSuccess(tempDoc));
     } catch (error) {

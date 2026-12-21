@@ -4,7 +4,7 @@ import * as categoryActions from '../actions/categoryActions';
 
 const initialState = {
     data: [],
-    selectedCategoryId:0,
+    currentCategoryId:0,
     isLoading:false,
     error: null
 };
@@ -33,19 +33,30 @@ const categoryReducer =  (state = initialState, action) => {
         case productActions.GET_ALL_PRODUCTS_REQUEST: {  
                 console.log('inside GET_ALL_PRODUCTS_REQUEST');
                 console.dir();   
-                return {...state,  selectedCategoryId: action.payload, isLoading: true, error: null
+                return {...state,  currentCategoryId: action.payload, isLoading: true, error: null
                 };
         }
          case productActions.GET_ALL_PRODUCTS_SUCCESS: {  
                 console.log('inside GET_ALL_PRODUCTS_SUCCESS');
                 console.dir(action.payload);  
-                const selectedCategory = state.data.filter(cat => cat.id === state.selectedCategoryId)[0]; 
-                Object.assign(selectedCategory, {products: action.payload});
-                console.log('assigned new object');
+                const selectedCategory = state.data.filter(cat => cat.id === state.currentCategoryId)[0]; 
+                console.log('selectedCategory reducer');
                 console.dir(selectedCategory);
-                console.log('new state');
-                console.dir(state); 
-                return {...state,  isLoading: false, error: null
+                const newcat = {...selectedCategory, products: action.payload};
+                console.log('newcat reducer');
+                console.dir(newcat);
+                const selectedCategoryIndex = state.data.findIndex( cat => cat.id === state.currentCategoryId);
+                console.log('selectedcategoryindex: '+ selectedCategoryIndex);
+
+                // console.dir(state);
+                let par1 = state.data.slice(0,selectedCategoryIndex);
+                par1.push(newcat); 
+                let par2 = state.data.slice(selectedCategoryIndex+1); 
+                console.log('par1');
+                console.dir(par1);
+                console.log('par2');
+                console.dir(par2);
+                return {...state,  data: par1.concat(par2) , isLoading: false, error: null
                 };
         }
         case productActions.GET_ALL_PRODUCTS_FAILURE: {  

@@ -2,6 +2,8 @@
 export const ADD_CATEGORY = 'ADD_CATEGORY';
 export const REMOVE_CATEGORY = 'REMOVE_CATEGORY';
 export const UPDATE_CATEGORY = 'UPDATE_CATEGORY';
+// export const GET_CURRENT_CATEGORY = 'GET_CURRENT_CATEGORY';
+
 
 
 // get gaterories
@@ -40,8 +42,8 @@ export const getAllCategoriesFailure = (error) => ({
     payload: error
 });
 
-// export const getCategory = (id) => ({
-//     type: GET_CATEGORY,
+// export const getCurrentCategory = (id) => ({
+//     type: GET_CURRENT_CATEGORY,
 //     payload: id
 // });
 

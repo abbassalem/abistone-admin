@@ -32,3 +32,25 @@ const getPrData = async () => {
     return (
       querySnapshot
 );
+
+    var db = firebase.firestore();
+
+    var promises = []
+    db.collection('match_stats').get()
+        .then(snapshot => {
+            snapshot.forEach(doc => {
+                ...
+                promises.push(doc.ref.collection('players').get());
+            })
+            return Promise.all(promises);
+        })
+        .then(results => {
+            results.forEach(querySnapshot => {
+                querySnapshot.forEach(function (doc) {
+                    console.log(doc.id, " => ", doc.data());
+                });
+            });
+        });
+// join collection with subcollection
+
+https://oneuptime.com/blog/post/2026-02-17-how-to-model-one-to-many-relationships-using-subcollections-in-firestore/view
