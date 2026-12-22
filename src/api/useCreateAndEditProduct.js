@@ -77,8 +77,7 @@ const useCreateAndEditProduct = (categoryId,collectionParam, docParam, isSubmitt
             });
           }
     }
-    // dispatch(getAllProducts());
-
+   
   }, [isSubmitted]);
 
  

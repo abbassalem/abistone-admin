@@ -197,10 +197,3 @@ const handleCloseManagerMenu = () => {
   );
 }
 export default ResponsiveAppBar;
-
-
-  // {pages.map((page) => (
-  //               <MenuItem key={page} onClick={handleCloseNavMenu}>
-  //                 <Typography sx={{ textAlign: 'center' }}>{page}</Typography>
-  //               </MenuItem>
-  //             ))}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import useCreateAndEdit from "../api/useCreateAndEdit";
 import {useForm} from 'react-hook-form';
 import TextField from "@mui/material/TextField";
 import Box from "@mui/material/Box";
@@ -7,6 +6,9 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import useCreateAndEditProduct from "../api/useCreateAndEditProduct";
+import { styled } from '@mui/material/styles';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import { grey } from "@mui/material/colors";
 
 const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => {
 
@@ -14,9 +16,9 @@ const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => 
     const [isSubmitted, setIsSubmitted] = useState(false); 
   
     if(!objectData){
-      objectData = {id:0,name:'',description:''};
+      objectData = {id:0,name:'',description:'',price:0, imageUrl:''};
     }
-    console.log('edit prduct objectData.id =', objectData.id);
+    console.log('edit prduct objectData.id =', objectData.id );
     const {
         register,
         handleSubmit,
@@ -42,50 +44,81 @@ const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => 
     }
 
     const doSubmit = (lastFormData) => {
-      console.log('before submitting formdata');
+      console.log('-----   before submitting formdata');
       console.dir(lastFormData);
       setFormData(lastFormData);
       setIsSubmitted(true);
     };
 
   return (
-    <fieldset style={{ align: 'center',width: "50%", border: "5  solid #0011" }} >
-      <legend>  
-        {headerTitle(action)}
-        <IconButton style={{display:'revert'}} 
+    //gridTemplateColumns: 'repeat(3, 1fr)'
+    <Box sx={{ display: 'block', borderRadius:1 ,boxShadow: 2, border: 2, padding: 2 , margin:2, backgroundColor:"lightgrey"}}>
+        <IconButton 
                onClick= { () => onCompletion(action)}>
         <CloseIcon></CloseIcon>
         </IconButton> 
-         
-        </legend>  
+          {headerTitle(action)}
       
     <form onSubmit={handleSubmit(doSubmit)} >
-      <Box style={{margin: 5, padding:5, display: "inline-flex"}}>
       <TextField
         name="name"
         id="name"
         {...register('name')}
         disabled={disabledField(action)}
         defaultValue={objectData?.name}
-        label="Prodcut Name"/>
+        label="Name"/>
+
        <TextField
         name="description"
         id="description"
          {...register('description')}
         disabled={disabledField(action)}
         defaultValue={objectData?.description}
-        label="Product description"
-      />
+        label="Description"/>
      
-      </Box>
+     <TextField
+        name="price"
+        id="price"
+         {...register('price')}
+        disabled={disabledField(action)}
+        defaultValue={objectData?.price}
+        label="Price"/>
+
+    <Button sx={{margin:1, padding: 1}}
+      component="label"
+      role={undefined}
+      variant="contained"
+      color="info"
+      tabIndex={-1}
+      startIcon={<CloudUploadIcon />}>
+      Upload file
+      <VisuallyHiddenInput
+        name="imageUrl"
+        {...register('image')}
+        type="file"
+        onChange={(event) => console.log(event.target.files[0].name)}
+      />
+    </Button>
 
      {actionButtons(action)}
     </form>
-    </fieldset>
+    </Box>
   );
 };
 
 export default EditProduct;
+
+
+const VisuallyHiddenInput = styled('input')({
+  clipPath: 'inset(50%)',
+  height: 1,
+  overflow: 'hidden',
+  position: 'absolute',
+  bottom: 0,
+  left: 0,
+  whiteSpace: 'nowrap',
+  width: 1,
+});
 
 const disabledField = (action) => {
       switch(action) {
@@ -106,19 +139,19 @@ const headerTitle = (action) => {
     case 'edit':{
       return(
         <>
-          <h6>   Edit Product</h6>
+          <h6>Edit Product</h6>
         </>
     )}
     case 'delete':{
       return(
         <>
-       <h6>   Delete Product</h6>
+       <h6>Delete Product</h6>
         </>
     )}
     case 'add':{
       return(
         <>
-        <h6>   Add Product</h6>
+        <h6>Add Product</h6>
         </>
     )}
   }

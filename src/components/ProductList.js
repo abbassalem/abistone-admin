@@ -179,13 +179,11 @@ const ProductList = () => {
               key={headCell.id}
               align="left"
               padding="normal"
-              sortDirection={orderBy === headCell.id ? order : false}
-            >
+              sortDirection={orderBy === headCell.id ? order : false} >
               <TableSortLabel
                 active={orderBy === headCell.id}
                 direction={orderBy === headCell.id ? order : "asc"}
-                onClick={createSortHandler(headCell.id)}
-              >
+                onClick={createSortHandler(headCell.id)} >
                 {headCell.label}
                 {orderBy === headCell.id ? (
                   <Box component="span" sx={visuallyHidden}>
@@ -218,9 +216,9 @@ const ProductList = () => {
       : (a, b) => -descendingComparator(a, b, orderBy);
   };
 
-  const handleSelectedProduct = (id) => {
+//   const handleSelectedProduct = (id) => {
     // setSelectedItemId(id);
-  };
+//   };
 
   const handleAddProduct = () => {
     setShowComponent({ add: true, edit: false, delete: false });
