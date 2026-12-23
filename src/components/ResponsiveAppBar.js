@@ -16,8 +16,12 @@ import { Outlet, useNavigate } from 'react-router-dom';
 
 import { createTheme, ThemeProvider, styled } from "@mui/material/styles";
 import { green } from "@mui/material/colors";
+import { authentication } from '../config/firebase';
+import { signOut } from 'firebase/auth';
+import AuthCheck from './AuthCheck';
 
-const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
+const settings = ['Logout'];
+// const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
 const adminMenuItems = ['Users', 'Images'];
 const theme = createTheme({
   palette: {
@@ -37,6 +41,15 @@ const ResponsiveAppBar = () => {
   const [anchorElManager, setAnchorElManager] = useState(null);
 
   const navigate = useNavigate();
+
+  async function handleLogout() {
+      try {
+        await signOut(authentication);
+        navigate('/login');
+      } catch (error) {
+        console.error('Failed to log out:', error);
+      }
+  }
 
   const handleOpenNavMenu = (event) => {
     console.log('handleOpenNavMenu');
@@ -77,10 +90,10 @@ const handleCloseManagerMenu = () => {
   return (
 
     <ThemeProvider theme={theme}>
+      <AuthCheck>
     <AppBar position="sticky" variant='outlined' >
       <Container  maxWidth="xl">
        <Toolbar>
-
          <Typography
             variant="h6"
             noWrap
@@ -118,7 +131,7 @@ const handleCloseManagerMenu = () => {
               onClose={handleCloseManagerMenu}
             >
               {adminMenuItems.map((menuItem) => (
-                <MenuItem key={menuItem} onClick={handleCloseUserMenu}>
+                <MenuItem key={menuItem} onClick={ (menuItem) =>  {alert(console.dir(menuItem));handleCloseUserMenu(menuItem)}} >
                   <Typography sx={{ textAlign: 'center' }}>{menuItem}</Typography>
                 </MenuItem>
               ))}
@@ -158,15 +171,18 @@ const handleCloseManagerMenu = () => {
 
           </Box>
 
-
+            {authentication.currentUser?.email && 
+              <label>Logged as: {authentication.currentUser?.email} &nbsp;</label>
+            }
           <Box sx={{ flexGrow: 0 }}>
             <Tooltip title="Open settings">
               <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                 <Avatar alt="Profile"  />
               </IconButton>
             </Tooltip>
+
             <Menu
-              sx={{ mt: '45px' }}
+              sx={{ mt: '45px' , position: 'absolute'}}
               id="menu-appbar"
               anchorEl={anchorElUser}
               anchorOrigin={{
@@ -183,15 +199,18 @@ const handleCloseManagerMenu = () => {
             >
               {settings.map((setting) => (
                 <MenuItem key={setting} onClick={handleCloseUserMenu}>
-                  <Typography sx={{ textAlign: 'center' }}>{setting}</Typography>
+                  <Typography sx={{ textAlign: 'center' }} onClick={handleLogout}>{setting}</Typography>
                 </MenuItem>
               ))}
             </Menu>
-          </Box>
+          
+            
+            </Box>
         </Toolbar>
       </Container>
      
     </AppBar>
+    </AuthCheck>
      <Outlet />
      </ThemeProvider>
   );
