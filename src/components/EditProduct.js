@@ -84,7 +84,9 @@ const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => 
         defaultValue={objectData?.price}
         label="Price"/>
 
-    <Button sx={{margin:1, padding: 1}}
+{/* TODO: implement storage from firebase  */}
+
+    {/* <Button sx={{margin:1, padding: 1}}
       component="label"
       role={undefined}
       variant="contained"
@@ -98,7 +100,7 @@ const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => 
         type="file"
         onChange={(event) => console.log(event.target.files[0].name)}
       />
-    </Button>
+    </Button> */}
 
      {actionButtons(action)}
     </form>
@@ -163,21 +165,18 @@ const headerTitle = (action) => {
       return(
         <>
         <Button variant="contained" type="submit" >Update</Button> 
-        {/* <Button  variant="text" onClick={ ()=> onCompletion(action)}>Cancel</Button> */}
         </>
     )}
     case 'delete':{
       return(
         <>
         <Button variant="contained" type="submit" >Delete</Button> 
-        {/* <Button  variant="text" onClick={ ()=> onCompletion(action)}>Cancel</Button> */}
         </>
     )}
     case 'add':{
       return(
         <>
         <Button variant="contained" type="submit" >Add</Button> 
-        {/* <Button  variant="text" onClick={ ()=> onCompletion(action)}>Cancel</Button> */}
         </>
     )}
   }
