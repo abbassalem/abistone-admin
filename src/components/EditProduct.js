@@ -51,7 +51,6 @@ const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => 
     };
 
   return (
-    //gridTemplateColumns: 'repeat(3, 1fr)'
     <Box sx={{ display: 'block', borderRadius:1 ,boxShadow: 2, border: 2, padding: 2 , margin:2, backgroundColor:"lightgrey"}}>
         <IconButton 
                onClick= { () => onCompletion(action)}>
@@ -67,7 +66,6 @@ const EditProduct = ({selectedCategoryId, objectData, action, onCompletion}) => 
         disabled={disabledField(action)}
         defaultValue={objectData?.name}
         label="Name"/>
-
        <TextField
         name="description"
         id="description"
