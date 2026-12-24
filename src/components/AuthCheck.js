@@ -3,7 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { authentication } from '../config/firebase';
 import { Navigate } from 'react-router-dom';
 
-function AuthCheck({ children }) {
+const AuthCheck = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 

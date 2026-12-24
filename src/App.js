@@ -9,6 +9,7 @@ import ProductList from "./components/ProductList";
 import AuthCheck from "./components/AuthCheck";
 import Signup from "./components/Signup";
 import Login from "./components/Login";
+import CategoryTabs from "./components/CategoryTabs";
 
 const App = () => {
   return (
@@ -25,13 +26,14 @@ const App = () => {
                 </AuthCheck>
               }
             />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="signup" element={<Signup />} />
+            <Route path="login" element={<Login />} />
             <Route path="categories" element={<AuthCheck> <CategoryList /> </AuthCheck>} />
             <Route
               path="products/:selectedCategoryId"
               element={<AuthCheck> <ProductList /> </AuthCheck>}
             />
+            <Route path="categoryTabs" element={<AuthCheck> <CategoryTabs /> </AuthCheck>} />
             {/* <Route index element={<Outlet />} /> */}
             {/* <Route path="create" element={<CreateCategory  />} /> */}
             {/* <Route path="edit/:id" element={<EditCategory />} /> */}

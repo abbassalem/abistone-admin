@@ -78,6 +78,10 @@ const handleCloseManagerMenu = () => {
   const handleCategoryNavMenu = () => {
       navigate("categories");
   }
+  
+  const handleCategoryTabNavMenu = () => {
+    navigate("categoryTabs");
+  }
 
    const handlePaymentNavMenu = () => {
       navigate("payments");
@@ -147,6 +151,16 @@ const handleCloseManagerMenu = () => {
                 sx={{ my: 2, color: 'gray', display: 'block' }}
               >
                 Categories/Products
+              </Button>
+
+          <Button
+                key="categoryTabs"
+                variant='outlined'
+                // color='info'
+                onClick={handleCategoryTabNavMenu}
+                sx={{ my: 2, color: 'gray', display: 'block' }}
+              >
+                Category Tabs
               </Button>
 
                <Button

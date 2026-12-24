@@ -93,8 +93,9 @@ const ProductList = () => {
     {
       field: "edit",
       headerName: "Edit",
+      disableColumnMenu: true,
+      filreable: false,
       sortable: false,
-
       renderCell: (params) => {
         return (
           <Tooltip title="Edit">
@@ -114,6 +115,8 @@ const ProductList = () => {
     {
       field: "delete",
       headerName: "Delete",
+      disableColumnMenu: true,
+      filreable: false,
       sortable: false,
       renderCell: (params) => {
         return (
