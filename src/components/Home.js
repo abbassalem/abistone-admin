@@ -1,98 +1,47 @@
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import { DataGrid } from '@mui/x-data-grid';
+import { useState, useEffect } from 'react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';
+import {authentication} from '../config/firebase';
 
-const columns = [
-  { field: 'id', headerName: 'ID', width: 90 },
-  {
-    field: 'firstName',
-    headerName: 'First name',
-    width: 150,
-    editable: true,
-  },
-  {
-    field: 'lastName',
-    headerName: 'Last name',
-    width: 150,
-    editable: true,
-  },
-  {
-    field: 'age',
-    headerName: 'Age',
-    type: 'number',
-    width: 110,
-    editable: true,
-  },
-  {
-    field: 'fullName',
-    headerName: 'Full name',
-    rowHeader: true,
-    description: 'This column has a value getter and is not sortable.',
-    sortable: false,
-    width: 160,
-    valueGetter: (value, row) => `${row.firstName || ''} ${row.lastName || ''}`,
-  },
-  {
-    field: "action",
-    headerName: "Action",
-    sortable: false,
-    renderCell: (params) => {
-      const onClick = (e) => {
-        e.stopPropagation(); // don't select this row after clicking
-        const api = params.api;
-        const thisRow = {};
+function Home() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const navigate = useNavigate();
 
-        api
-          .getAllColumns()
-          .filter((c) => c.field !== "__check__" && !!c)
-          .forEach(
-            (c) => (thisRow[c.field] = params.getValue(params.id, c.field))
-          );
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(authentication, (user) => {
+      if (user) {
+        setCurrentUser(user);
+      } else {
+        navigate('/login');
+      }
+    });
 
-        return alert(JSON.stringify(thisRow, null, 4));
-      };
+    return () => unsubscribe();
+  }, [navigate]);
 
-      return <Button onClick={onClick}>Click</Button>;
+  async function handleLogout() {
+    try {
+      await signOut(authentication);
+      navigate('/login');
+    } catch (error) {
+      console.error('Failed to log out:', error);
     }
+  }
 
-    
-  },
-];
+  if (!currentUser) return <div>Loading...</div>;
 
-const rows = [
-  { id: 1, lastName: 'Snow', firstName: 'Jon', age: 14 },
-  { id: 2, lastName: 'Lannister', firstName: 'Cersei', age: 31 },
-  { id: 3, lastName: 'Lannister', firstName: 'Jaime', age: 31 },
-  { id: 4, lastName: 'Stark', firstName: 'Arya', age: 11 },
-  { id: 5, lastName: 'Targaryen', firstName: 'Daenerys', age: null },
-  { id: 6, lastName: 'Melisandre', firstName: null, age: 150 },
-  { id: 7, lastName: 'Clifford', firstName: 'Ferrara', age: 44 },
-  { id: 8, lastName: 'Frances', firstName: 'Rossini', age: 36 },
-  { id: 9, lastName: 'Roxie', firstName: 'Harvey', age: 65 },
-];
+  return (
+      <center>
+    <div className="home-container">
 
-
-const Home = () => {
-    return (
-        <section>
-                   <Box sx={{ height: 400, width: '100%' }}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        initialState={{
-            pagination: {
-                paginationModel: {
-                    pageSize: 5,
-                },
-            },
-        }}
-        pageSizeOptions={[5]}
-        // checkboxSelection
-        disableRowSelectionOnClick
-        />
-    </Box>
-        </section>
-    );
-};
+      <h2>Welcome to Your Dashboard!</h2>
+      <p>You are logged in as: {currentUser.email}</p>
+      {/* <button onClick={handleLogout} className="logout-button">
+        Log Out
+        </button> */}
+    </div>
+        </center>
+  );
+}
 
 export default Home;

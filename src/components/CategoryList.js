@@ -71,19 +71,10 @@ const columns = [
  {
     field: "edit",
     headerName: "Edit",
+    disableColumnMenu: true,
+    filreable: false,
     sortable: false,
-
     renderCell: (params) => {
-      // const onClick = (e) => {
-        // e.stopPropagation(); // don't select this row after clicking
-        // const api = params.api;
-        // const thisRow = {};
-        // api
-        //   .getAllColumns()
-        //   .filter((c) => c.field !== "__check__" && !!c)
-        //   .forEach(
-        //     (c) => (thisRow[c.field] = params.getValue(params.id, c.field))
-        //   );
        return (<Tooltip title="Edit">
                     <IconButton
                         onClick={(e) => {
@@ -101,6 +92,8 @@ const columns = [
 {
   field: "delete",
   headerName: "Delete",
+  disableColumnMenu: true,
+  filreable: false,
   sortable: false,
   renderCell: (params) => {
           return (<Tooltip title="Delete">
@@ -120,6 +113,8 @@ const columns = [
   {
     field: "numProducts",
     headerName: "Number of products",
+    disableColumnMenu: true,
+    filreable: false,
     sortable: false,
     width: 160,
     renderCell: (params) => {
