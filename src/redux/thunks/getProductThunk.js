@@ -13,14 +13,11 @@ export const getAllProducts = (categoryId) => {
       // const categoryRef = await collection(db, "categories",categoryId);
         // const productCollectionRef = collection(categoryRef, "products");
         const docs = await getDocs(productColRef);
-        console.log('docs ... thunk product')
-        console.dir(docs);
+        const size = docs.size;
         const tempDoc = [];
         docs.forEach((doc) => {
             tempDoc.push({id: doc.id, ...doc.data()});
         })
-        console.log('before fetching getAllProductSuccess')
-        console.dir(tempDoc);
         dispatch(getAllProductsSuccess(tempDoc));
     } catch (error) {
           console.log("error fetching data: " + error.message);

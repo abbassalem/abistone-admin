@@ -9,7 +9,11 @@ export const getAllCategories = () => {
     try {
         const docs = await getDocs(collection(db, "categories"));
         const tempDoc = [];
-        docs.forEach((doc) => {
+        docs.forEach( async(doc) => {
+            // const prodCol = await getDocs(collection(doc.ref, 'products'));
+            // const size = prodCol.size;
+            // console.log('size => ',doc.id, ':', size );
+            // , numOfProducts: size
             tempDoc.push({id: doc.id, ...doc.data()});
         })
         dispatch(getAllCategoriesSuccess(tempDoc));
